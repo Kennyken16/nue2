@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Item Management System</title>
+</head>
+<body>
+
+    <h1>Item Management System</h1>
+
+    <div>
+        <label>Item Name: </label>
+        <input type="text" id="itemName">
+    </div>
+    <br>
+
+    <div>
+        <label>Quantity: </label>
+        <input type="number" id="quantity" min="1">
+    </div>
+    <br>
+
+    <div>
+        <label>Price: </label>
+        <input type="number" id="price" min="0">
+    </div>
+    <br>
+
+    <button id="addBtn" onclick="saveItem()">Add Item</button>
+    <button id="cancelBtn" onclick="cancelEdit()" style="display: none;">Cancel</button>
+
+    <p id="message"></p>
+
+    <hr>
+
+    <h2>Item Records</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>CTR</th>
+                <th>Item Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Total Price</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="itemTable">
+        </tbody>
+
+        <tfoot>
+            <tr>
+                <td colspan="4"><b>Grand Total</b></td>
+                <td id="grandTotal">0</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+
+<script>
+    let items = [];
+    let editIndex = -1;
+
+    function saveItem() {
+        const itemName = document.getElementById("itemName").value.trim();
+        const quantity = Number(document.getElementById("quantity").value);
+        const price = Number(document.getElementById("price").value);
+        const message = document.getElementById("message");
+
+        if (itemName === "") {
+            message.textContent = "Please enter the item name.";
+            return;
+        }
+
+        if (quantity <= 0 || isNaN(quantity)) {
+            message.textContent = "Please enter a valid quantity.";
+            return;
+        }
+
+        if (price < 0 || isNaN(price)) {
+            message.textContent = "Please enter a valid price.";
+            return;
+        }
+
+        if (editIndex === -1) {
+            items.push({ name: itemName, quantity: quantity, price: price });
+            message.textContent = "Item successfully added.";
+        } else {
+            items[editIndex] = { name: itemName, quantity: quantity, price: price };
+            message.textContent = "Item successfully updated.";
+            editIndex = -1;
+            document.getElementById("addBtn").textContent = "Add Item";
+            document.getElementById("cancelBtn").style.display = "none";
+        }
+
+        clearForm();
+        displayItems();
+    }
+
+    function displayItems() {
+        const table = document.getElementById("itemTable");
+        table.innerHTML = "";
+        let grandTotal = 0;
+
+        if (items.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6">No item records available.</td>
+                </tr>
+            `;
+            document.getElementById("grandTotal").textContent = "0";
+            return;
+        }
+
+        items.forEach((item, index) => {
+            const totalPrice = item.quantity * item.price;
+            grandTotal += totalPrice;
+
+            const row = `
+                <tr>
+                    <td>${10001 + index}</td>
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.price}</td>
+                    <td>${totalPrice}</td>
+                    <td>
+                        <button onclick="editItem(${index})">Edit</button>
+                        <button onclick="deleteItem(${index})">Delete</button>
+                    </td>
+                </tr>
+            `;
+            table.innerHTML += row;
+        });
+
+        document.getElementById("grandTotal").textContent = grandTotal;
+    }
+
+    function editItem(index) {
+        const item = items[index];
+        document.getElementById("itemName").value = item.name;
+        document.getElementById("quantity").value = item.quantity;
+        document.getElementById("price").value = item.price;
+
+        editIndex = index;
+        document.getElementById("addBtn").textContent = "Update Item";
+        document.getElementById("cancelBtn").style.display = "inline";
+        document.getElementById("message").textContent = "Editing item...";
+    }
+
+    function deleteItem(index) {
+        if (confirm("Are you sure you want to delete this item?")) {
+            items.splice(index, 1);
+            displayItems();
+            document.getElementById("message").textContent = "Item successfully deleted.";
+        }
+    }
+
+    function cancelEdit() {
+        editIndex = -1;
+        clearForm();
+        document.getElementById("addBtn").textContent = "Add Item";
+        document.getElementById("cancelBtn").style.display = "none";
+        document.getElementById("message").textContent = "";
+    }
+
+    function clearForm() {
+        document.getElementById("itemName").value = "";
+        document.getElementById("quantity").value = "";
+        document.getElementById("price").value = "";
+    }
+
+    displayItems();
+</script>
+
+</body>
+</html>
